@@ -15,14 +15,21 @@ It was designed with a **zero-VCL, zero-RTL** philosophy: the binary depends onl
 
 ```
 cia/
+├── .changes/unreleased/           # chlog fragments; CHANGELOG.md is generated from them
 ├── .github/
-│   └── copilot-instructions.md   # This file
+│   ├── copilot-instructions.md    # This file
+│   ├── skills/code-review/SKILL.md # Repository code-review skill
+│   └── workflows/                 # checks, claude-review, claude-mention
+├── AGENTS.md                      # Shared agent instructions (CLAUDE.md imports it)
+├── CLAUDE.md                      # One line: @AGENTS.md
 ├── CIA.dpr                        # Entry point — window creation, WM_DEVICECHANGE handler, 2-hour timer, data collection orchestration
 ├── External Uses/
+│   ├── Clear.bat                  # Same cleaner, for this directory
 │   ├── MyUtils.pas                # Core utilities (IntToStr, StrToInt, FileExists, …) — many in x86 inline ASM
 │   ├── EthFuncs.pas               # Network: Winsock2 interface enumeration, MAC addresses, WLAN detection, HTTP POST
 │   └── SysFuncs.pas               # System: OS version, CPU, RAM, disk, printers, registry, device-change logging
 ├── System/
+│   ├── Clear.bat                  # Same cleaner, for this directory
 │   ├── System.pas                 # Custom minimal Delphi RTL replacement
 │   ├── SysInit.pas                # System initialisation (TLS, module registration) — by Avenger/NhT
 │   ├── SysSfIni.pas               # Safe init/finalisation with exception protection
@@ -38,7 +45,7 @@ cia/
 │   ├── installer.obj              # System installer object
 │   └── asm.obj                    # Additional assembly routines
 ├── CHANGELOG.md                   # Project changelog (Keep a Changelog format)
-├── Clear.bat                      # Deletes Delphi build artefacts (*.dcu, *.exe, *.map, …)
+├── Clear.bat                      # Deletes Delphi intermediates (*.dcu, *.cfg, *.dof, *.dsk, *.~??, …); leaves CIA.exe and *.map
 ├── CONTRIBUTING.md                # Historical build notes
 ├── LICENSE                        # GNU GPL v3.0
 └── README.md
@@ -82,7 +89,7 @@ Run `Clear.bat` (Windows only) to remove all intermediate Delphi files:
 Clear.bat
 ```
 
-This deletes `*.dcu`, `*.exe`, `*.map`, `*.dsk`, `*.local`, and similar artefacts.
+This deletes `*.~??`, `*.dcu`, `*.opt`, `*.dsm`, `*.dsk`, `*.cfg`, `*.ddp`, `*.dof`, `*.bdsproj`, and `*.identcache`. It leaves `CIA.exe` and any `.map` file in place.
 
 ### Tests / Lint
 
@@ -98,7 +105,7 @@ This project has **no automated tests and no linter** — it is a discontinued e
 
 ### Application lifecycle (`CIA.dpr`)
 1. **Singleton guard** — `CreateMutex`/`OpenMutex` prevents multiple instances.
-2. **Self-installation** — copies the executable to `C:\`, marks it hidden, and adds a `Run` registry key for persistence.
+2. **Self-installation (disabled)** — `RegCreate` (`SysFuncs.pas`) copies the executable to `C:\`, marks it hidden, and adds an `HKLM\…\Run` value; its call in `CIA.dpr` is commented out.
 3. **Hidden window** — `CreateWindowExA` with a message loop; no visible UI.
 4. **WM_DEVICECHANGE** handler — logs USB insertion/removal events to `Logs.txt`.
 5. **2-hour timer** (`SetTimer`, 7 200 000 ms) — triggers `GetData` periodically.
@@ -110,12 +117,12 @@ GetData
  ├── EthFuncs: NICs, MAC, WLAN, domain → appended to Data.txt
  ├── GetPrinters → appended to Data.txt
  ├── GetPrograms (registry + filesystem scan) → appended to Data.txt
- └── EthFuncs.HttpPost → sends Data.txt contents to /inventory/receive
+ └── EthFuncs.HTTPPostData → sends Data.txt to /inventory/receive on the host hard-coded in GetData
 ```
 
-### Auto-update
-- Downloads a version file from a configurable URL via `WinInet`.
-- On version mismatch, uses `CreateRemoteThread` + `VirtualAllocEx` + `WriteProcessMemory` to inject a self-replace routine into `cmd.exe`.
+### Auto-update (disabled)
+- `AutoUpdate` downloads a version file from the URL hard-coded in `CHECK_NEW` via `WinInet`; its call in `CIA.dpr` is commented out.
+- When that version is newer, `AutoDelete` (`SysFuncs.pas`) uses `CreateRemoteThread` + `VirtualAllocEx` + `WriteProcessMemory` to inject a self-replace routine into `cmd.exe`.
 
 ### Inline x86 assembly
 Critical helpers in `MyUtils.pas` are hand-written in 32-bit x86 assembly (`asm … end` blocks) to keep the binary compact.
