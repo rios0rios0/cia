@@ -70,7 +70,7 @@ them before the generic ones.
 - **Buffer handling is manual.** Winsock2 enumeration, registry reads, and string building all use fixed buffers; an unchecked length is an overrun in a program with no runtime protections.
 - **`WM_DEVICECHANGE` handling and the two-hour timer are the program's shape.** Changing the interval or the message handling changes what the tool does; say so in the changelog.
 - **Treat this as an archive** — discontinued in 2014. No modernisation, no framework, no reformatting.
-- **`Clear.bat` defines build output** (`.dcu`, `.exe`, `.map`, …); none of it belongs in a commit.
+- **Build output never belongs in a commit**: the intermediates `Clear.bat` deletes (`.dcu`, `.cfg`, `.dof`, `.dsk`, …) and the `CIA.exe` and `.map` files it leaves behind.
 
 ### Commands a reviewer should be able to quote
 
@@ -187,7 +187,7 @@ A review that raises noise gets ignored. Do not report these:
 | Severity       | Use for                                                                                                                            |
 |----------------|------------------------------------------------------------------------------------------------------------------------------------|
 | **Critical**   | Broken dependency direction, a leaked secret, an injection or authentication flaw, a missing changelog entry, a banned mock library, a load-bearing invariant broken, a test deleted rather than fixed. |
-| **Warning**    | Naming that departs from the guide, a missing test for a new branch of logic, an unexplained magic value, a stale README or instructions file, a `switch` that should be a map. |
+| **Warning**    | Naming that departs from the guide, an unexplained magic value, a stale README or instructions file, a `switch` that should be a map. |
 | **Suggestion** | Readability, consistency with neighbouring modules, and performance ideas that no rule mandates.                                     |
 
 Rank findings most severe first, and state plainly when nothing blocks the merge — an empty
