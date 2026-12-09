@@ -22,6 +22,13 @@ Exceptions are acceptable depending on the circumstances (critical bug fixes tha
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-12-09
+
+### Changed
+
+- refreshed `.github/copilot-instructions.md` and the code-review skill to match `Clear.bat`, the disabled self-install and auto-update calls, and the `HTTPPostData` sender
+- updated the shared ignore rules of `rios0rios0/pipelines` in `.gitignore`
+
 ## [1.4.2] - 2026-11-04
 
 ### Changed
