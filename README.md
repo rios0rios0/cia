@@ -38,7 +38,7 @@ An automatic system information collector (Coletor de Informacoes Automatico) bu
 - **Printer Enumeration** -- uses `EnumPrintersA` and `GetDefaultPrinterA` from `winspool.drv` to list all local and network printers with their shared/default status and location
 
 ### Infrastructure
-- **Zero-VCL Architecture** -- the entire application uses only `Windows.pas` and custom units, with a hand-crafted window class (`CreateWindowExA`), message loop, and timer callback -- no Forms, no SysUtils, no Classes
+- **Zero-VCL Architecture** -- the entire application uses only `Windows.pas`, `TlHelp32.pas`, and custom units, with a hand-crafted window class (`CreateWindowExA`), message loop, and timer callback -- no Forms, no SysUtils, no Classes
 - **Custom Runtime** -- includes a stripped-down `System.pas`, `SysInit.pas`, and `CompressionStreamUnit.pas` (ZLIB 1.1.4 with linked `.obj` files) providing `TStream`, `TMemoryStream`, `TFileStream`, and compression/decompression without any standard Delphi RTL
 - **Inline Assembly** -- critical utility functions (`IntToStr`, `StrToInt`, `StrLen`, `StrScan`, `GetCPUFeatures`) are implemented in x86 assembly for minimal binary size
 - **Auto-Update Mechanism** -- downloads a version file from a configurable URL via `WinInet` (`InternetOpenA`, `InternetOpenUrlA`, `InternetReadFile`), compares version numbers, and performs self-replacement using remote thread injection into `cmd.exe`

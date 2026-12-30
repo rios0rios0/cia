@@ -5,7 +5,7 @@
 **CIA** (Coletor de Informações Automático — Automatic Information Collector) is a discontinued (2014-11-27) educational Windows system-information agent written entirely in **Object Pascal (Delphi 7)**.
 
 The application collects hardware, software, and network data from a Windows machine, serialises it as JSON, and submits it to a remote HTTP server via a hand-crafted TCP socket POST.  
-It was designed with a **zero-VCL, zero-RTL** philosophy: the binary depends only on `Windows.pas` and a hand-written minimal runtime — no Forms, no SysUtils, no Classes.
+It was designed with a **zero-VCL, zero-RTL** philosophy: the binary depends only on `Windows.pas`, `TlHelp32.pas`, and a hand-written minimal runtime — no Forms, no SysUtils, no Classes.
 
 > **Status:** archived / read-only reference. No active development is planned.
 
@@ -134,10 +134,10 @@ Critical helpers in `MyUtils.pas` are hand-written in 32-bit x86 assembly (`asm 
 | File | Responsibility |
 |---|---|
 | `CIA.dpr` | Program entry point; orchestrates all collection and submission |
-| `External Uses/MyUtils.pas` | Low-level utilities — string conversion, file helpers, registry access |
+| `External Uses/MyUtils.pas` | Low-level utilities — string conversion, file helpers, process-memory helpers (`GetProcessIDByName`, `WriteStringToProcess`) |
 | `External Uses/EthFuncs.pas` | All network functionality including the HTTP POST sender |
 | `External Uses/SysFuncs.pas` | Hardware/OS/software inventory |
-| `System/CompressionStreamUnit.pas` | ZLIB-based compression streams used when sending data |
+| `System/CompressionStreamUnit.pas` | ZLIB-based stream classes; `CIA.dpr` uses only its `TMemoryStream`, for the auto-update download. Nothing on the send path compresses data |
 | `System/System.pas` | Replacement for Delphi's `System.pas` — memory, exception, variant primitives |
 
 ---

@@ -18,7 +18,7 @@ Clean build artifacts: `Clear.bat` (also exists in `External Uses/` and `System/
 
 ## Architecture
 
-Zero-VCL, zero-RTL. The binary depends only on `Windows.pas` and custom units.
+Zero-VCL, zero-RTL. The binary depends only on `Windows.pas`, `TlHelp32.pas` (process enumeration in `MyUtils.pas` and `SysFuncs.pas`), and custom units.
 
 `System/` is the custom runtime:
 - `System.pas` — minimal Delphi RTL replacement (memory, exceptions, variants)
